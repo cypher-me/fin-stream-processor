@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: transaction-service
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/financial_clearing}
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cloud:
+    stream:
+      kafka:
+        binder:
+          brokers: ${KAFKA_BROKERS:localhost:9092}
+      bindings:
+        transactionValidationCommand-in-0:
+          destination: financial.clearing.transaction.validate
+          group: transaction-service
+server:
+  port: 8081
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
