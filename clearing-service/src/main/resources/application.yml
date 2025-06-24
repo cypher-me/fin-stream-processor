@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: clearing-service
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/financial_clearing}
+  cloud:
+    stream:
+      kafka:
+        binder:
+          brokers: ${KAFKA_BROKERS:localhost:9092}
+server:
+  port: 8083
+clearing:
+  simulation:
+    delay-ms: ${CLEARING_SIMULATION_DELAY_MS:200}
