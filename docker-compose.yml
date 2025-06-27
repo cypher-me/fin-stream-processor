@@ -1,0 +1,136 @@
+version: "3.9"
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    depends_on: [zookeeper]
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    depends_on: [kafka]
+    ports:
+      - "8090:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+
+  mongodb:
+    image: mongo:7.0
+    ports:
+      - "27017:27017"
+    command: --replSet rs0 --bind_ip_all
+    volumes:
+      - mongo-data:/data/db
+
+  mongo-init:
+    image: mongo:7.0
+    depends_on: [mongodb]
+    restart: on-failure
+    entrypoint: >
+      mongosh --host mongodb:27017 --eval
+      "try { rs.status() } catch(e) { rs.initiate() }"
+
+  redis:
+    image: redis:7.2-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+
+  transaction-service:
+    build: ./transaction-service
+    depends_on: [kafka, mongodb, redis]
+    ports:
+      - "8081:8081"
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/financial_clearing?replicaSet=rs0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_BROKERS: kafka:29092
+
+  account-service:
+    build: ./account-service
+    depends_on: [kafka, mongodb, redis]
+    ports:
+      - "8082:8082"
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/financial_clearing?replicaSet=rs0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_BROKERS: kafka:29092
+
+  clearing-service:
+    build: ./clearing-service
+    depends_on: [kafka, mongodb]
+    ports:
+      - "8083:8083"
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/financial_clearing?replicaSet=rs0
+      KAFKA_BROKERS: kafka:29092
+
+  reconciliation-service:
+    build: ./reconciliation-service
+    depends_on: [kafka, mongodb]
+    ports:
+      - "8084:8084"
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/financial_clearing?replicaSet=rs0
+      KAFKA_BROKERS: kafka:29092
+
+  notification-service:
+    build: ./notification-service
+    depends_on: [kafka, mongodb]
+    ports:
+      - "8085:8085"
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/financial_clearing?replicaSet=rs0
+      KAFKA_BROKERS: kafka:29092
+
+  saga-orchestrator-service:
+    build: ./saga-orchestrator-service
+    depends_on: [kafka, mongodb, redis]
+    ports:
+      - "8086:8086"
+    environment:
+      MONGODB_URI: mongodb://mongodb:27017/financial_clearing?replicaSet=rs0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      KAFKA_BROKERS: kafka:29092
+
+  api-gateway:
+    build: ./api-gateway
+    depends_on:
+      - transaction-service
+      - account-service
+      - clearing-service
+      - reconciliation-service
+      - notification-service
+    ports:
+      - "8080:8080"
+    environment:
+      TRANSACTION_SERVICE_URL: http://transaction-service:8081
+      ACCOUNT_SERVICE_URL: http://account-service:8082
+      CLEARING_SERVICE_URL: http://clearing-service:8083
+      RECONCILIATION_SERVICE_URL: http://reconciliation-service:8084
+      NOTIFICATION_SERVICE_URL: http://notification-service:8085
+
+volumes:
+  mongo-data:
+  redis-data:
