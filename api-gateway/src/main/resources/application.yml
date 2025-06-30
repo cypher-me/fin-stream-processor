@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: transaction-service
+          uri: ${TRANSACTION_SERVICE_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/v1/transactions/**
+        - id: account-service
+          uri: ${ACCOUNT_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/v1/accounts/**
+        - id: clearing-service
+          uri: ${CLEARING_SERVICE_URL:http://localhost:8083}
+          predicates:
+            - Path=/api/v1/clearing/**
+        - id: reconciliation-service
+          uri: ${RECONCILIATION_SERVICE_URL:http://localhost:8084}
+          predicates:
+            - Path=/api/v1/reconciliation/**
+        - id: notification-service
+          uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8085}
+          predicates:
+            - Path=/api/v1/notifications/**
+server:
+  port: 8080
