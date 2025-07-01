@@ -72,6 +72,6 @@ public class ValidateTransactionService implements ValidateTransactionUseCase {
         if (!SUPPORTED_CURRENCIES.contains(currencyCode)) {
             return "Unsupported currency: " + currencyCode;
         }
-        return null;
+        return null; 
     }
 }
