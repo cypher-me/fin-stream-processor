@@ -42,7 +42,7 @@ public class Account {
     }
 
     public Account releaseFundsReservation(BigDecimal amount) {
-        BigDecimal releaseAmount = amount.min(reservedBalance);
+        BigDecimal releaseAmount = amount.min(reservedBalance.max(BigDecimal.ZERO));
         reservedBalance = reservedBalance.subtract(releaseAmount);
         availableBalance = availableBalance.add(releaseAmount);
         lastUpdatedAt = Instant.now();
