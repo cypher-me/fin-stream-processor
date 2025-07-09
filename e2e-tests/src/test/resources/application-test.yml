@@ -1,0 +1,6 @@
+e2e:
+  polling:
+    timeout-seconds: 45
+    interval-ms: 500
+  kafka:
+    consumer-group: e2e-test-consumer
