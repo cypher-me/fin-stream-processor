@@ -5,10 +5,19 @@ spring:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/financial_clearing}
   cloud:
+    function:
+      definition: performClearing;revertClearing
     stream:
       kafka:
         binder:
           brokers: ${KAFKA_BROKERS:localhost:9092}
+      bindings:
+        performClearing-in-0:
+          destination: financial.clearing.clearing.perform
+          group: clearing-service
+        revertClearing-in-0:
+          destination: financial.clearing.clearing.revert
+          group: clearing-service
 server:
   port: 8083
 clearing:

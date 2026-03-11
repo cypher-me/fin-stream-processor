@@ -8,9 +8,23 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
   cloud:
+    function:
+      definition: reserveAccountFunds;releaseAccountReservation
     stream:
       kafka:
         binder:
           brokers: ${KAFKA_BROKERS:localhost:9092}
+      bindings:
+        reserveAccountFunds-in-0:
+          destination: financial.clearing.account.reserve
+          group: account-service
+        releaseAccountReservation-in-0:
+          destination: financial.clearing.account.release-reservation
+          group: account-service
 server:
   port: 8082
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

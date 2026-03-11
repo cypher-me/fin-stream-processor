@@ -8,9 +8,39 @@ spring:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
   cloud:
+    function:
+      definition: transactionInitiated;transactionValidated;transactionValidationFailed;accountFundsReserved;accountReservationFailed;clearingCompleted;clearingFailed;reconciliationRecorded;notificationSent
     stream:
       kafka:
         binder:
           brokers: ${KAFKA_BROKERS:localhost:9092}
+      bindings:
+        transactionInitiated-in-0:
+          destination: financial.clearing.transaction.initiated
+          group: saga-orchestrator-service
+        transactionValidated-in-0:
+          destination: financial.clearing.transaction.validated
+          group: saga-orchestrator-service
+        transactionValidationFailed-in-0:
+          destination: financial.clearing.transaction.failed
+          group: saga-orchestrator-service
+        accountFundsReserved-in-0:
+          destination: financial.clearing.account.reserved
+          group: saga-orchestrator-service
+        accountReservationFailed-in-0:
+          destination: financial.clearing.account.reservation-failed
+          group: saga-orchestrator-service
+        clearingCompleted-in-0:
+          destination: financial.clearing.clearing.completed
+          group: saga-orchestrator-service
+        clearingFailed-in-0:
+          destination: financial.clearing.clearing.failed
+          group: saga-orchestrator-service
+        reconciliationRecorded-in-0:
+          destination: financial.clearing.reconciliation.completed
+          group: saga-orchestrator-service
+        notificationSent-in-0:
+          destination: financial.clearing.notification.sent
+          group: saga-orchestrator-service
 server:
   port: 8086

@@ -9,5 +9,9 @@ spring:
       kafka:
         binder:
           brokers: ${KAFKA_BROKERS:localhost:9092}
+      bindings:
+        recordReconciliation-in-0:
+          destination: financial.clearing.reconciliation.record
+          group: reconciliation-service
 server:
   port: 8084

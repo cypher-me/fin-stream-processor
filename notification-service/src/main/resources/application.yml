@@ -9,5 +9,9 @@ spring:
       kafka:
         binder:
           brokers: ${KAFKA_BROKERS:localhost:9092}
+      bindings:
+        sendNotification-in-0:
+          destination: financial.clearing.notification.send
+          group: notification-service
 server:
   port: 8085

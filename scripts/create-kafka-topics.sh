@@ -2,6 +2,7 @@
 set -e
 
 KAFKA_BROKER="${KAFKA_BROKER:-localhost:9092}"
+KAFKA_CONTAINER="${KAFKA_CONTAINER:-fin-stream-processor-kafka-1}"
 
 TOPICS=(
   "financial.clearing.transaction.initiated"
@@ -26,7 +27,8 @@ TOPICS=(
 )
 
 for TOPIC in "${TOPICS[@]}"; do
-  kafka-topics.sh --create \
+  docker exec "$KAFKA_CONTAINER" kafka-topics \
+    --create \
     --bootstrap-server "$KAFKA_BROKER" \
     --topic "$TOPIC" \
     --partitions 6 \
